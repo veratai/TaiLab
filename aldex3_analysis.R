@@ -6,6 +6,10 @@ library(phyloseq)
 
 ### At the level of amplicon sequence variants (ASVs) with ALDEx3
 
+#from processed metabarcode data, imported into R as a phyloseq object
+#e.g. ps_curated
+
+
 #using scale=0, i.e. assuming no difference in the scale of sequencing between samples
 #equivalent to defaults in ALDEx2
 #but scale in most other experiments is important to consider
