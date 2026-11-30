@@ -14,11 +14,18 @@ library(RColorBrewer)
 #show colours in a palette
 library(scales)
 show_col(pal_d3(palette="category20"))
+polychrome(32)
 
 
 #to add more colours to a colour palette
 myPalette <- colorRampPalette(pal_d3(palette="category20")(20))(32)
+myPalette <- colorRampPalette(polychrome(32))(nrow(faprotax_relA))
+
 
 #to specify a specific number of colours from a palette
 myPalette = c(brewer.pal(length(levels(classglommed.relA.df$Class)), "Paired"))
 
+
+#observable palette from ggsci, but not getting loaded through the package
+#source:  https://observablehq.com/blog/crafting-data-colors
+myPalette = c("#4269D0", "#EFB118", "#FF725C", "#6CC5B0", "#3CA951", "#FF8AB7", "#A463F2",  "#97BBF5", "#9C6B4E", "#9498A0")

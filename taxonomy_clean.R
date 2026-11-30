@@ -4,59 +4,75 @@
 #based on here
 #https://github.com/joey711/phyloseq/issues/850
 
+#function to replace bad taxon names with higher taxonomic rank
 
-#convert phyloseq object as a data frame
-tax.clean <- data.frame(tax_table(sunfish))
+fix_bad_taxa <- function(ps_obj, bad_tax_list = c("NA")){
+  #convert phyloseq object as a data frame
+  tax.clean <- data.frame(tax_table(ps_obj))
+  
+  #change everything to characters - is this necessary? yes, apparently.
+  for (i in 1:7){ tax.clean[,i] <- as.character(tax.clean[,i])}
+  
+  #remove prefixes from 16S classification, only need for Kingdom, i.e. d__Bacteria
+  tax.clean[,1] <- gsub("d__", "", tax.clean[,1])
+  
+  #change NA identifications or __ to empty string
+  tax.clean[is.na(tax.clean)] <- ""
+  tax.clean[tax.clean=="__"] <- ""
 
-#change everything to characters - is this necessary?
-for (i in 1:7){ tax.clean[,i] <- as.character(tax[,i])}
-
-#change NA identifications or __ to empty string
-tax.clean[is.na(tax.clean)] <- ""
-tax.clean[tax.clean=="__"] <- ""
-
-#get better identification for ASVs ranking as "uncultured", "unidentified" taxon or "metagenome"
-#add code for other names that need fixing are "archaeon", "gut_microbe"
-#will need to check what needs fixing based on your specific data
-
-#need to check this code...
-#replaces taxon name with an empty string
-tax.clean <- data.frame(lapply(tax.clean, function(x) {
-  gsub("uncultured[_A-Za-z0-9]+", "", x)
-}))
-tax.clean <- data.frame(lapply(tax.clean, function(x) {
-  gsub("unidentified[_A-Za-z0-9]+", "", x)
-}))
-tax.clean <- data.frame(lapply(tax.clean, function(x) {
-  gsub("metagenome[_A-Za-z0-9]+", "", x)
-}))
-
-#for everything that is "", use the name for the previous taxon
-#and will fill this downwards for the rest of the taxonomic levels
-#I think...
-
-for (i in 1:nrow(tax.clean)){
-  if (tax.clean[i,2] == ""){
-    kingdom <- paste("Unidentified_", tax.clean[i,1], sep = "")
-    tax.clean[i, 2:7] <- kingdom
-  } else if (tax.clean[i,3] == ""){
-    phylum <- paste("Unidentified_", tax.clean[i,2], sep = "")
-    tax.clean[i, 3:7] <- phylum
-  } else if (tax.clean[i,4] == ""){
-    class <- paste("Unidentified_", tax.clean[i,3], sep = "")
-    tax.clean[i, 4:7] <- class
-  } else if (tax.clean[i,5] == ""){
-    order <- paste("Unidentified_", tax.clean[i,4], sep = "")
-    tax.clean[i, 5:7] <- order
-  } else if (tax.clean[i,6] == ""){
-    family <- paste("Unidentified_", tax.clean[i,5], sep = "")
-    tax.clean[i, 6:7] <- family
-  } else if (tax.clean[i,7] == ""){
-    tax.clean$Species[i] <- paste("Unidentified",tax.clean$Genus[i], sep = "_")
+  #replaces "bad" taxon name with an empty string
+  for (bad in bad_tax_list){
+    tax.clean[] <- data.frame(lapply(tax.clean, function(x) {
+      gsub(bad, "", x)
+    }))
   }
+
+  #for everything that is "", use the name for the previous taxon
+  #and will fill this downwards for the rest of the taxonomic levels
+
+  for (i in 1:nrow(tax.clean)){
+    if (tax.clean[i,2] == ""){
+      Kingdom <- paste("unidentified_", tax.clean[i,1], sep = "")
+      tax.clean[i, 2:7] <- Kingdom
+    } else if (tax.clean[i,3] == ""){
+      Phylum <- paste("unidentified_", tax.clean[i,2], sep = "")
+      tax.clean[i, 3:7] <- Phylum
+    } else if (tax.clean[i,4] == ""){
+      Class <- paste("unidentified_", tax.clean[i,3], sep = "")
+      tax.clean[i, 4:7] <- Class
+    } else if (tax.clean[i,5] == ""){
+      Order <- paste("unidentified_", tax.clean[i,4], sep = "")
+      tax.clean[i, 5:7] <- Order
+    } else if (tax.clean[i,6] == ""){
+      Family <- paste("unidentified_", tax.clean[i,5], sep = "")
+      tax.clean[i, 6:7] <- Family
+    } else if (tax.clean[i,7] == ""){
+      tax.clean$Species[i] <- paste("unidentified",tax.clean$Genus[i], sep = "_")
+    }
+  }
+
+
+  #replace cleaned taxonomy back into phyloseq object
+  tax_table(ps_obj) <- as.matrix(tax.clean)
+  
+  return(ps_obj)
+
 }
 
 
-#replace cleaned taxonomy back into phyloseq object
-tax_table(sunfish) <- as.matrix(tax.clean)
+#copy phyloseq object to new variable name
+ps_curated <- ps
+
+#check taxa names in each rank to see which names need fixing or replacing
+get_taxa_unique(ps, "Species")
+
+#make list of names to fix, to find the string as a regular expression
+#add names as needed 
+fix_names = c("NA", "uncultured[_A-Za-z0-9]+", "metagenome[_A-Za-z0-9]+", "[_A-Za-z0-9]+metagenome", "hydrothermal_vent", "unidentified")
+
+#run fix_bad_taxa function
+ps_curated <- fix_bad_taxa(ps_curated, bad_tax_list = fix_names)
+#check new names
+get_taxa_unique(ps_curated, "Species")
+
 

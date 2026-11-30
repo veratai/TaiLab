@@ -33,25 +33,30 @@ plot_bar(qiimez_cyanos, fill="Class")
 #Alpha diversity
 
 #without rarefying
-#calculate diversity indices
+
+## calculate alpha diversity metrics and plot :
+#all values plotted
+plot_richness(qiimez, measures=c("Chao1", "Shannon"), x="sample_type", color="sample_type") +
+  geom_point(size=1, alpha=0.7) + 
+  scale_colour_manual(values=c("beach interstitial"="seagreen3", "beach sand only"="sienna1", "sea water"="cornflowerblue")) +     # control colour by sample_type
+  ggtitle("qiimez_alphadiv")
+
+ggsave("qiimez_alphadiv.pdf", width=7, height=7)
+
+
+#or, calculate diversity indices
 qiimez.rich <- estimate_richness(qiimez, measures=c("Chao1", "Shannon"))
 #add sample_type info (or other metadata info) to richness table
 qiimez.rich$sample_type <- sample_data(qiimez)$sample_type
-
-## plot results:
-#all values plotted
-plot_richness(qiimez.rich, measures=c("Chao1", "Shannon"), x="sample_type", color="sample_type") +
-  geom_point(size=1, alpha=0.7) + 
-  scale_colour_manual(values=c("beach interstitial"="seagreen3", "beach sand only"="sienna1", "sea water"="cornflowerblue")) +     # control colour by sample_type
-  ggtitle("qiimez.r_alphadiv")
-ggsave("qiimez.r_alphadiv.pdf", width=7, height=7)
-
-## can also plot like this:
+#then can plot like this:
 # can avoid using plot_richness function, and plot directly with ggplot
-ggplot(phy.rich, aes(x=sample_type, y=Shannon, color=sample_type)) +
+ggplot(qiimez.rich, aes(x=sample_type, y=Shannon, color=sample_type)) +
   geom_boxplot() + 
   #scale_colour_manual(values=c("beach interstitial"="seagreen3", "beach sand only"="sienna1", "sea water"="cornflowerblue")) +     # control colour by sample_type
-  ggtitle("qiimez.r_alphadiv")
+  ggtitle("qiimez_Shannon")
+
+
+
 
 
 ###typically will rarify data for even sampling depth, sampling number is to sample with fewest reads

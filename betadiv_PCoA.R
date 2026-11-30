@@ -70,9 +70,16 @@ ggsave("sunfish16S_bc_pcoa.pdf", useDingbats=FALSE)
 
 #run adonis (aka PERMANOVA), testing distance against sample_type, 999 permutations by default
 library(vegan)
-df = as(sample_data(sunfish.r), "data.frame")
-d = distance(sunfish.r, "unifrac")
-sample_type_uf_adonis = adonis(d ~ sample_type, df)
+d = distance(sunfish.r, "unifrac")	#using phyloseq object
+metadata = as(sample_data(sunfish.r), "data.frame")
+sample_type_uf_adonis = adonis2(d ~ sample_type, metadata)
+
+#OR
+otus = t(as.data.frame(otu_table(sunfish.r)))
+d = vegdist(otus, "unifrac")	#using dataframe and vegan distances
+metadata = as(sample_data(sunfish.r), "data.frame")
+sample_type_uf_adonis = adonis2(d ~ sample_type, metadata)
+
 #show results
 sample_type_uf_adonis
 

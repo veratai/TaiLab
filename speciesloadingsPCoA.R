@@ -129,7 +129,7 @@ ggsave("Site123SpeciesLoadingExpTop10.pdf", plot = Site123ExpSpeciesLoadingTop10
 
 
 # add arrows that are only at the top 10 positive and negative axis 1 only
-Site123ExpSpeciesLoadingPositiveNegativeTop10 <- sp_score_plot + 
+Site123ExpSpeciesLoadloadingsingPositiveNegativeTop10 <- sp_score_plot + 
   geom_segment( mapping = arrow_map, linewidth = .5, data = filtered_angle_positive_negative_top10sum, color = "gray", arrow = arrowhead ) +  
   #geom_text( mapping = label_map,  size = 2, data = taxa_scores.site.1.top30, show.legend = FALSE) + 
   theme_bw() +
@@ -148,7 +148,7 @@ ggsave("Site123SpeciesLoadingPositiveandNegativeTop10.pdf", plot = Site123ExpSpe
                                                
                                                
                                                
-#ANOTHER OPTION (Gavin Simpson, https://fromthebottomoftheheap.net/slides/intro-vegan-webinar-2020/intro-to-vegan.html#1):
+#ANOTHER OPTION - but this is for weighted pcoA? (Gavin Simpson, https://fromthebottomoftheheap.net/slides/intro-vegan-webinar-2020/intro-to-vegan.html#1):
 #PCoA adding species scores
 pco <- wcmdscale(vegdist(varespec), eig = TRUE)
 ## plot
@@ -161,4 +161,15 @@ spp_scrs <- wascores(scrs, varespec,
                      expand = FALSE)
 ## add
 points(spp_scrs, col = "red", pch = 19)
+
+
+#nice webpage for PCoA
+#https://uw.pressbooks.pub/appliedmultivariatestatistics/chapter/pcoa/
+
+#nice webpage for NMDS
+#https://uw.pressbooks.pub/appliedmultivariatestatistics/chapter/nmds/
+
+#add species scores after PCoA
+library(BiodiversityR)
+add.spec.scores(ordi, comm, method="cor.scores", multi=1, Rscale=F, scaling="1")
 

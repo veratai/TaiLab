@@ -2,14 +2,11 @@
 
 # for help e-mail support@tech.alliancecan.ca
 
-# should connect to Nibi (replacing Graham in July 2025) (nibi.sharcnet.ca)
-# but does not have NCBI database yet
+# connect to Nibi (replaced Graham in August 2025) (nibi.sharcnet.ca)
 
-#for now:
-#graham.alliancecan.ca
 
-#connect to graham
-ssh username@graham.alliancecan.ca
+#connect to nibi
+ssh username@nibi.alliancecan.ca
 
 
 #SETTING UP ACCOUNT

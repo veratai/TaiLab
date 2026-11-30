@@ -81,6 +81,8 @@ hist(reads_otus)
 # http://evomics.org/wp-content/uploads/2016/01/phyloseq-Lab-01-Answers.html#load-packages-import-data
 
 
+
+
 #USEFUL FUNCTIONS 
 #to organize, rename, check data
 
@@ -190,6 +192,8 @@ tax_table(sunfish)[,7] <- gsub("s__", "", tax_table(sunfish)[,7])
 #modified from code found here:
 #https://github.com/joey711/phyloseq/issues/850
 
+#alternatively, check the function in taxonomy_clean.R
+
 library("tidyverse")
 
 #define function to replace "NA" taxa names AND based on string search (set by replace), with taxa name from the rank above
@@ -264,7 +268,7 @@ sunfish_curated <- sunfish_prokonly
 
 #set fix_taxa to find the string in the taxa names that need fixing
 fix_taxa = "uncultured"
-#run name_na_taxa function
+#run name_bad_taxa function
 sunfish_curated <- name_bad_taxa(sunfish_curated, bad_label = "unidentified_<tax>", replace=fix_taxa)
 
 #run fix_taxa and name_bad_taxa function again to replace a different taxon name

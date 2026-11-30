@@ -1,8 +1,34 @@
 # normalizing data for microbiome analysis
 # and also approaches for compositional data analysis
 
+library("microbiome")
+
+#for center-log-ratio transformed data
+ps_curated_clr <- transform(ps_curated, "clr")
+
+#do PCA, calculates Euclidean distances (when performed on clr-transformed data, this is the Aitchison distance)
+
+#convert to long-form dataframe
+ps_curated_clr.df <- psmelt(ps_curated_clr)
+
+#samples in rows, abundance of OTUS in columns
+ps_curated_clr_4pca <- ps_curated_clr.df %>%
+  pivot_wider(id_cols = sample_name, names_from = OTU, values_from = Abundance, values_fill = 0) 
+#convert tibble into dataframe 
+ps_curated_clr_4pca <- as.data.frame(ps_curated_clr_4pca)
+#use sample_name as row names
+row.names(ps_curated_clr_4pca) <- ps_curated_clr_4pca$sample_name
+ps_curated_clr_4pca$sample_name <- NULL
+
+#calculate PCA
+ps_curated_clr.pca <- prcomp(ps_curated_clr_4pca)
+
+
+
+
+
 ##rarefy counts
-##using vegan
+##using vegan implemented in phyloseq
 rrarefy(otutable, sample_size, se=FALSE, MARGIN=1)
 #or
 rarefy(otutable, sample_size)
